@@ -8,6 +8,7 @@ use App\Http\Requests\StoreNoteRequest;
 use App\Http\Requests\UpdateNoteRequest;
 use App\Models\Note;
 use App\Services\OpenAIService;
+use App\Services\SummarizerInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -153,7 +154,7 @@ class NoteController extends Controller
      * POST /api/notes/{note}/summary
      * Generates (and caches) an AI summary of the note's content.
      */
-    public function summary(Request $request, Note $note, OpenAIService $openAI): JsonResponse
+    public function summary(Request $request, Note $note, SummarizerInterface $summarizer): JsonResponse
     {
         if ($note->summary && ! $request->boolean('regenerate')) {
             return response()->json([
@@ -164,8 +165,11 @@ class NoteController extends Controller
         }
 
         try {
-            $summary = $openAI->generateSummary($note->content);
-            $note->update(['summary' => $summary]);
+            $summary = $summarizer->summarize(
+                $note->content,
+                (int) config('ai.summarizer.max_tokens', 256),
+            );
+            $note->forceFill(['summary' => $summary])->save();
 
             return response()->json([
                 'success' => true,

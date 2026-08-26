@@ -28,7 +28,8 @@ ai-notes-laravel/
 │   │   │   └── Requests/                             Form Request validation classes
 │   │   ├── Models/Note.php                           Eloquent model, cosine similarity helper
 │   │   ├── Observers/NoteObserver.php                Auto-generates embeddings on save
-│   │   └── Services/OpenAIService.php                Thin wrapper around the OpenAI API
+│   │   ├── Services/OpenAIService.php                OpenAI embeddings for semantic search
+│   │   └── Services/MistralSummarizer.php            Mistral summaries
 │   ├── database/migrations/                          Schema (notes table, embedding/summary columns)
 │   ├── routes/api.php                                API route definitions
 │   └── tests/Feature/NoteApiTest.php                 Feature tests (OpenAI is mocked)
@@ -55,7 +56,7 @@ on title/content rather than returning an error.
 
 - **Backend:** Laravel 13 (PHP 8.4)
 - **Database:** PostgreSQL (MySQL also works — no Postgres-only features are used)
-- **AI provider:** OpenAI (`text-embedding-3-small` for embeddings, `gpt-4o-mini` for summaries), via the [`openai-php/client`](https://github.com/openai-php/client) package
+- **AI providers:** OpenAI (`text-embedding-3-small`) for embeddings and Mistral for summaries
 - **Frontend:** Plain HTML/CSS/JS, no framework or build step
 - **Testing:** Pest
 
@@ -66,7 +67,7 @@ on title/content rather than returning an error.
 - PHP 8.4+, Composer
 - PostgreSQL (or MySQL) running locally
 - Node.js (only needed if you touch the unused Inertia/Vue scaffold — not required for the API or the plain frontend)
-- An OpenAI API key
+- An OpenAI API key for embeddings and a Mistral API key for summaries
 
 ### Steps
 
@@ -90,7 +91,9 @@ on title/content rather than returning an error.
    DB_USERNAME=ai_notes_user
    DB_PASSWORD=your_password
 
-   OPENAI_API_KEY=sk-your-own-key
+  OPENAI_API_KEY=sk-your-own-key
+  MISTRAL_API_KEY=your-mistral-key
+  AI_SUMMARIZER_PROVIDER=mistral
    ```
    > **Never commit a real API key.** `.env` is git-ignored; only `.env.example` (with
    > blank values) should be tracked.
@@ -235,14 +238,14 @@ for evaluators:
   - Every endpoint was reasoned through manually against the assignment spec
     (status codes, response shape, pagination behavior).
   - Feature tests (`tests/Feature/NoteApiTest.php`) cover CRUD, validation errors,
-    404s, summary generation, and search — with `OpenAIService` mocked so tests are
-    deterministic and don't require network access or a real API key.
+    404s, summary generation, and search — with both AI services mocked so tests are
+    deterministic and don't require network access or real API keys.
   - Before relying on this project, run `php artisan test` and manually exercise
-    each endpoint (see the `curl` examples above) with a real database and a real
-    (rotated, non-committed) OpenAI key.
-- **What to double check yourself:** OpenAI model names/pricing can change; verify
-  `text-embedding-3-small` and `gpt-4o-mini` are still the models you want before
-  relying on this in production, and load-test the in-PHP cosine similarity search
+    each endpoint (see the `curl` examples above) with a real database and real,
+    rotated, non-committed provider keys.
+- **What to double check yourself:** Provider model names and pricing can change;
+  verify the configured embedding and Mistral models before relying on this in
+  production, and load-test the in-PHP cosine similarity search
   against your expected note volume.
 
 ## Testing
@@ -253,14 +256,15 @@ php artisan test
 ```
 
 Covers: pagination, note creation + validation errors, show/404, update, delete,
-summary generation (cached vs. freshly generated), and semantic search. `OpenAIService`
-is mocked in every test via `$this->mock()`, so no real API calls are made.
+summary generation (cached vs. freshly generated), and semantic search. Both AI
+services are mocked in every test via `$this->mock()`, so no real API calls are made.
 
 ## Docker
 
 ```bash
 export APP_KEY=$(php artisan key:generate --show)   # or hardcode a base64 key
 export OPENAI_API_KEY=sk-your-own-key
+export MISTRAL_API_KEY=your-mistral-key
 docker compose up --build
 ```
 

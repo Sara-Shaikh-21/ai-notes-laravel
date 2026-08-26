@@ -21,7 +21,7 @@ return [
         'mistral' => [
             'api_key' => env('MISTRAL_API_KEY'),
             'api_base' => env('MISTRAL_API_BASE', 'https://api.mistral.ai'),
-            'model' => env('MISTRAL_MODEL', 'mistral-instruct'),
+            'model' => env('MISTRAL_MODEL', 'mistral-small-latest'),
         ],
 
         // Config for Hugging Face inference API (optional fallback)

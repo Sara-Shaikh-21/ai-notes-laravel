@@ -2,10 +2,11 @@
 
 use App\Models\Note;
 use App\Services\OpenAIService;
+use App\Services\SummarizerInterface;
 
 /**
- * OpenAIService is mocked throughout so these tests never hit the network,
- * run predictably in CI, and don't burn API credits.
+ * External AI services are mocked throughout so these tests never hit the
+ * network, run predictably in CI, and don't burn API credits.
  */
 function fakeEmbedding(int $dims = 1536): array
 {
@@ -15,7 +16,10 @@ function fakeEmbedding(int $dims = 1536): array
 beforeEach(function () {
     $this->mock(OpenAIService::class, function ($mock) {
         $mock->shouldReceive('generateEmbedding')->andReturn(fakeEmbedding());
-        $mock->shouldReceive('generateSummary')->andReturn('A concise AI-generated summary.');
+    });
+
+    $this->mock(SummarizerInterface::class, function ($mock) {
+        $mock->shouldReceive('summarize')->andReturn('A concise AI-generated summary.');
     });
 });
 

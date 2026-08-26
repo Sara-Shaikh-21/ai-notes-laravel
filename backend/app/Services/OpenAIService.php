@@ -54,40 +54,6 @@ class OpenAIService
         }
     }
 
-    /**
-     * Generate a short summary of the given note content.
-     *
-     * @throws RuntimeException if the OpenAI request fails
-     */
-    public function generateSummary(string $content): string
-    {
-        $content = $this->truncate($content);
-
-        try {
-            $response = $this->client->chat()->create([
-                'model' => 'gpt-4o-mini',
-                'messages' => [
-                    [
-                        'role' => 'system',
-                        'content' => 'You summarize notes clearly and concisely in 2-3 sentences. Return only the summary, with no preamble.',
-                    ],
-                    [
-                        'role' => 'user',
-                        'content' => $content,
-                    ],
-                ],
-                'temperature' => 0.3,
-                'max_tokens' => 200,
-            ]);
-
-            return trim($response->choices[0]->message->content);
-        } catch (Throwable $e) {
-            Log::warning('OpenAI summary generation failed', ['error' => $e->getMessage()]);
-
-            throw new RuntimeException('Failed to generate summary: '.$e->getMessage(), previous: $e);
-        }
-    }
-
     private function truncate(string $text): string
     {
         return mb_substr($text, 0, self::MAX_INPUT_CHARS);
