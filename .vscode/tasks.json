@@ -1,0 +1,14 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Merging code to main repo",
+            "type": "shell",
+            "command": "npm run build",
+            "inAgents": true,
+            "runOptions": {
+                "runOn": "worktreeCreated"
+            }
+        }
+    ]
+}

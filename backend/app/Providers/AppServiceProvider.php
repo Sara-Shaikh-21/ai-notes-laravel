@@ -20,7 +20,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Bind a Summarizer implementation based on configuration. By default we
+        // use the native Mistral provider. The concrete implementation is
+        // tolerant about response shapes so it can work with different Mistral
+        // hosting providers. Configure options in config/ai.php and via env.
+        $this->app->singleton(\App\Services\SummarizerInterface::class, function ($app) {
+            $provider = config('ai.summarizer.provider', 'mistral');
+
+            if ($provider === 'mistral') {
+                return new \App\Services\MistralSummarizer(config('ai.summarizer.mistral', []));
+            }
+
+            if ($provider === 'huggingface') {
+                // A different implementation could be added for Hugging Face.
+                return new \App\Services\MistralSummarizer(array_merge(config('ai.summarizer.huggingface', []), ['api_base' => 'https://api-inference.huggingface.co']));
+            }
+
+            throw new \RuntimeException("Unsupported AI summarizer provider: {$provider}");
+        });
     }
 
     /**
