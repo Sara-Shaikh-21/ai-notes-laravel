@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Index — AI Notes</title>
+<style>
+  :root {
+    --ink: #1f2a24;
+    --paper: #eef1ea;
+    --card: #ffffff;
+    --sage: #4c6b53;
+    --sage-dark: #34493a;
+    --rule: #c9d1c3;
+    --amber: #b3803c;
+    --danger: #a2483b;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    min-height: 100vh;
+  }
+  header {
+    padding: 2.2rem 2rem 1.4rem;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 2rem;
+    letter-spacing: 0.02em;
+  }
+  header .tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--sage-dark);
+    border: 1px solid var(--sage);
+    padding: 0.3rem 0.6rem;
+    border-radius: 2px;
+  }
+  main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1.4rem;
+    margin-bottom: 1.6rem;
+  }
+  .panel h2 {
+    margin: 0 0 1rem;
+    font-size: 1rem;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sage-dark);
+  }
+  label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5b6b60;
+    margin-bottom: 0.3rem;
+  }
+  input[type=text], textarea {
+    width: 100%;
+    font-family: var(--serif);
+    font-size: 1rem;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: #fdfdfb;
+    color: var(--ink);
+    margin-bottom: 0.9rem;
+    resize: vertical;
+  }
+  textarea { min-height: 100px; }
+  input:focus, textarea:focus, button:focus {
+    outline: 2px solid var(--amber);
+    outline-offset: 1px;
+  }
+  .row { display: flex; gap: 0.7rem; flex-wrap: wrap; align-items: center; }
+  button {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.55rem 1rem;
+    border-radius: 3px;
+    border: 1px solid var(--sage-dark);
+    background: var(--sage);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: var(--sage-dark); }
+  button.ghost {
+    background: transparent;
+    color: var(--sage-dark);
+  }
+  button.danger {
+    background: transparent;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  button.danger:hover { background: var(--danger); color: #fff; }
+  button:disabled { opacity: 0.5; cursor: progress; }
+  .cards { display: flex; flex-direction: column; gap: 0.9rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--sage);
+    border-radius: 3px;
+    padding: 1rem 1.2rem;
+    position: relative;
+  }
+  .card.searchresult { border-left-color: var(--amber); }
+  .card h3 { margin: 0 0 0.3rem; font-size: 1.15rem; }
+  .card .meta {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: #6d7d72;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+  }
+  .card .meta .score {
+    color: var(--amber);
+    font-weight: bold;
+  }
+  .card p.content {
+    margin: 0 0 0.6rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .summary-box {
+    background: #f5f2e9;
+    border: 1px dashed #b3803c66;
+    border-radius: 3px;
+    padding: 0.6rem 0.8rem;
+    margin: 0.5rem 0 0.7rem;
+    font-size: 0.92rem;
+    font-style: italic;
+    display: none;
+  }
+  .summary-box.visible { display: block; }
+  .card .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: #6d7d72;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  .toast {
+    position: fixed;
+    bottom: 1.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 0.6rem 1.1rem;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; }
+  .pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+    align-items: center;
+    margin-top: 1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    padding: 0.1rem 0.4rem;
+    border-radius: 2px;
+    background: var(--sage);
+    color: #fff;
+  }
+  .badge.fallback { background: var(--amber); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Index</h1>
+    <div style="font-family: var(--mono); font-size: 0.8rem; color: #5b6b60;">a plain place to keep notes and find them again</div>
+  </div>
+  <span class="tag" id="api-status">checking api…</span>
+</header>
+
+<main>
+  <section class="panel" id="composer">
+    <h2>New note</h2>
+    <label for="title-input">Title</label>
+    <input type="text" id="title-input" placeholder="Give it a name" />
+    <label for="content-input">Content</label>
+    <textarea id="content-input" placeholder="Write what you need to remember"></textarea>
+    <div class="row">
+      <button id="save-btn">Save note</button>
+      <button class="ghost" id="cancel-edit-btn" style="display:none;">Cancel edit</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Find</h2>
+    <div class="row">
+      <input type="text" id="search-input" placeholder="Search by meaning, not just keywords…" style="flex:1; margin-bottom:0;" />
+      <button id="search-btn">Search</button>
+      <button class="ghost" id="clear-search-btn">Clear</button>
+    </div>
+  </section>
+
+  <section>
+    <div class="row" style="justify-content: space-between; margin-bottom: 0.8rem;">
+      <h2 style="font-family: var(--mono); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--sage-dark); margin:0;" id="list-heading">All notes</h2>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="pagination" id="pagination" style="display:none;">
+      <button class="ghost" id="prev-page">&larr; Prev</button>
+      <span id="page-label"></span>
+      <button class="ghost" id="next-page">Next &rarr;</button>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_BASE = 'http://localhost:8000/api';
+
+let currentPage = 1;
+let editingId = null;
+let searchMode = false;
+
+const $ = (id) => document.getElementById(id);
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
+async function checkApi() {
+  try {
+    const res = await fetch(`${API_BASE}/notes?limit=1`);
+    $('api-status').textContent = res.ok ? 'api connected' : 'api error';
+  } catch {
+    $('api-status').textContent = 'api unreachable';
+  }
+}
+
+async function loadNotes(page = 1) {
+  searchMode = false;
+  currentPage = page;
+  $('list-heading').textContent = 'All notes';
+  try {
+    const res = await fetch(`${API_BASE}/notes?page=${page}&limit=10`);
+    const json = await res.json();
+    renderNotes(json.data, { paginated: true, pagination: json.pagination });
+  } catch (e) {
+    renderError();
+  }
+}
+
+async function runSearch() {
+  const q = $('search-input').value.trim();
+  if (q.length < 2) { toast('Type at least 2 characters to search'); return; }
+  searchMode = true;
+  $('list-heading').textContent = 'Search results';
+  $('pagination').style.display = 'none';
+  try {
+    const res = await fetch(`${API_BASE}/notes/search?q=${encodeURIComponent(q)}&limit=10`);
+    const json = await res.json();
+    renderNotes(json.data, { paginated: false, searchMode: true, mode: json.mode });
+  } catch (e) {
+    renderError();
+  }
+}
+
+function renderError() {
+  $('cards').innerHTML = `<div class="empty">Couldn't reach the API. Is the Laravel server running on ${API_BASE}?</div>`;
+  $('pagination').style.display = 'none';
+}
+
+function renderNotes(notes, { paginated, pagination, searchMode: isSearch, mode } = {}) {
+  const container = $('cards');
+  if (!notes || notes.length === 0) {
+    container.innerHTML = `<div class="empty">Nothing here yet. ${isSearch ? 'Try a different search.' : 'Write your first note above.'}</div>`;
+  } else {
+    container.innerHTML = notes.map(noteCardHtml).join('');
+    if (isSearch && mode === 'keyword_fallback') {
+      container.insertAdjacentHTML('afterbegin',
+        `<div class="empty" style="padding:0.6rem; text-align:left;"><span class="badge fallback">Fallback</span> AI search was unavailable, showing keyword matches instead.</div>`);
+    }
+  }
+
+  if (paginated && pagination) {
+    $('pagination').style.display = pagination.last_page > 1 ? 'flex' : 'none';
+    $('page-label').textContent = `Page ${pagination.current_page} of ${pagination.last_page} · ${pagination.total} notes`;
+    $('prev-page').disabled = pagination.current_page <= 1;
+    $('next-page').disabled = pagination.current_page >= pagination.last_page;
+  } else {
+    $('pagination').style.display = 'none';
+  }
+
+  attachCardHandlers();
+}
+
+function noteCardHtml(note) {
+  const isResult = typeof note.similarity === 'number';
+  const scoreTag = isResult ? `<span class="score">match ${(note.similarity * 100).toFixed(1)}%</span> · ` : '';
+  const updated = note.updated_at ? new Date(note.updated_at).toLocaleString() : '';
+  return `
+    <article class="card ${isResult ? 'searchresult' : ''}" data-id="${note.id}">
+      <div class="meta">${scoreTag}updated ${escapeHtml(updated)}</div>
+      <h3>${escapeHtml(note.title)}</h3>
+      <p class="content">${escapeHtml(note.content)}</p>
+      <div class="summary-box" id="summary-${note.id}"></div>
+      <div class="actions">
+        <button class="ghost summarize-btn" data-id="${note.id}">Summarize</button>
+        <button class="ghost edit-btn" data-id="${note.id}" data-title="${escapeHtml(note.title)}">Edit</button>
+        <button class="danger delete-btn" data-id="${note.id}">Delete</button>
+      </div>
+    </article>
+  `;
+}
+
+function attachCardHandlers() {
+  document.querySelectorAll('.summarize-btn').forEach(btn => {
+    btn.addEventListener('click', () => summarize(btn.dataset.id, btn));
+  });
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => startEdit(btn.closest('.card')));
+  });
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', () => deleteNote(btn.dataset.id));
+  });
+}
+
+async function summarize(id, btn) {
+  const box = $(`summary-${id}`);
+  btn.disabled = true;
+  btn.textContent = 'Thinking…';
+  try {
+    const res = await fetch(`${API_BASE}/notes/${id}/summary`, { method: 'POST' });
+    const json = await res.json();
+    if (json.success) {
+      box.textContent = json.data.summary;
+      box.classList.add('visible');
+    } else {
+      toast(json.message || 'Could not summarize this note');
+    }
+  } catch {
+    toast('Summary request failed');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Summarize';
+  }
+}
+
+function startEdit(card) {
+  const id = card.dataset.id;
+  const title = card.querySelector('h3').textContent;
+  const content = card.querySelector('p.content').textContent;
+  editingId = id;
+  $('title-input').value = title;
+  $('content-input').value = content;
+  $('save-btn').textContent = 'Update note';
+  $('cancel-edit-btn').style.display = 'inline-block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetComposer() {
+  editingId = null;
+  $('title-input').value = '';
+  $('content-input').value = '';
+  $('save-btn').textContent = 'Save note';
+  $('cancel-edit-btn').style.display = 'none';
+}
+
+async function saveNote() {
+  const title = $('title-input').value.trim();
+  const content = $('content-input').value.trim();
+  if (!title || !content) { toast('Both a title and content are needed'); return; }
+
+  const btn = $('save-btn');
+  btn.disabled = true;
+  try {
+    const url = editingId ? `${API_BASE}/notes/${editingId}` : `${API_BASE}/notes`;
+    const method = editingId ? 'PUT' : 'POST';
+    const res = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ title, content }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      const firstError = json.errors ? Object.values(json.errors)[0][0] : json.message;
+      toast(firstError || 'Could not save note');
+      return;
+    }
+    toast(editingId ? 'Note updated' : 'Note saved');
+    resetComposer();
+    loadNotes(searchMode ? 1 : currentPage);
+  } catch {
+    toast('Save request failed');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function deleteNote(id) {
+  if (!confirm('Delete this note? This can\'t be undone.')) return;
+  try {
+    const res = await fetch(`${API_BASE}/notes/${id}`, { method: 'DELETE' });
+    const json = await res.json();
+    toast(json.message || 'Note deleted');
+    if (searchMode) runSearch(); else loadNotes(currentPage);
+  } catch {
+    toast('Delete request failed');
+  }
+}
+
+$('save-btn').addEventListener('click', saveNote);
+$('cancel-edit-btn').addEventListener('click', resetComposer);
+$('search-btn').addEventListener('click', runSearch);
+$('search-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runSearch(); });
+$('clear-search-btn').addEventListener('click', () => { $('search-input').value = ''; loadNotes(1); });
+$('prev-page').addEventListener('click', () => loadNotes(currentPage - 1));
+$('next-page').addEventListener('click', () => loadNotes(currentPage + 1));
+
+checkApi();
+loadNotes(1);
+</script>
+</body>
+</html>
